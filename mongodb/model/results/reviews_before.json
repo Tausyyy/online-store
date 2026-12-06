@@ -1,0 +1,190 @@
+{
+  "query": {
+    "filter": {
+      "productId": "900001",
+      "status": "published"
+    },
+    "sort": {
+      "createdAt": -1
+    },
+    "limit": 20
+  },
+  "runs": [
+    {
+      "run": 1,
+      "executionTimeMillis": 53,
+      "totalDocsExamined": 50000,
+      "totalKeysExamined": 0,
+      "nReturned": 20,
+      "winningPlan": {
+        "isCached": false,
+        "stage": "SORT",
+        "sortPattern": {
+          "createdAt": -1
+        },
+        "memLimit": 104857600,
+        "limitAmount": 20,
+        "type": "simple",
+        "inputStage": {
+          "stage": "COLLSCAN",
+          "filter": {
+            "$and": [
+              {
+                "productId": {
+                  "$eq": "900001"
+                }
+              },
+              {
+                "status": {
+                  "$eq": "published"
+                }
+              }
+            ]
+          },
+          "direction": "forward"
+        }
+      }
+    },
+    {
+      "run": 2,
+      "executionTimeMillis": 34,
+      "totalDocsExamined": 50000,
+      "totalKeysExamined": 0,
+      "nReturned": 20,
+      "winningPlan": {
+        "isCached": false,
+        "stage": "SORT",
+        "sortPattern": {
+          "createdAt": -1
+        },
+        "memLimit": 104857600,
+        "limitAmount": 20,
+        "type": "simple",
+        "inputStage": {
+          "stage": "COLLSCAN",
+          "filter": {
+            "$and": [
+              {
+                "productId": {
+                  "$eq": "900001"
+                }
+              },
+              {
+                "status": {
+                  "$eq": "published"
+                }
+              }
+            ]
+          },
+          "direction": "forward"
+        }
+      }
+    },
+    {
+      "run": 3,
+      "executionTimeMillis": 33,
+      "totalDocsExamined": 50000,
+      "totalKeysExamined": 0,
+      "nReturned": 20,
+      "winningPlan": {
+        "isCached": false,
+        "stage": "SORT",
+        "sortPattern": {
+          "createdAt": -1
+        },
+        "memLimit": 104857600,
+        "limitAmount": 20,
+        "type": "simple",
+        "inputStage": {
+          "stage": "COLLSCAN",
+          "filter": {
+            "$and": [
+              {
+                "productId": {
+                  "$eq": "900001"
+                }
+              },
+              {
+                "status": {
+                  "$eq": "published"
+                }
+              }
+            ]
+          },
+          "direction": "forward"
+        }
+      }
+    },
+    {
+      "run": 4,
+      "executionTimeMillis": 32,
+      "totalDocsExamined": 50000,
+      "totalKeysExamined": 0,
+      "nReturned": 20,
+      "winningPlan": {
+        "isCached": false,
+        "stage": "SORT",
+        "sortPattern": {
+          "createdAt": -1
+        },
+        "memLimit": 104857600,
+        "limitAmount": 20,
+        "type": "simple",
+        "inputStage": {
+          "stage": "COLLSCAN",
+          "filter": {
+            "$and": [
+              {
+                "productId": {
+                  "$eq": "900001"
+                }
+              },
+              {
+                "status": {
+                  "$eq": "published"
+                }
+              }
+            ]
+          },
+          "direction": "forward"
+        }
+      }
+    },
+    {
+      "run": 5,
+      "executionTimeMillis": 33,
+      "totalDocsExamined": 50000,
+      "totalKeysExamined": 0,
+      "nReturned": 20,
+      "winningPlan": {
+        "isCached": false,
+        "stage": "SORT",
+        "sortPattern": {
+          "createdAt": -1
+        },
+        "memLimit": 104857600,
+        "limitAmount": 20,
+        "type": "simple",
+        "inputStage": {
+          "stage": "COLLSCAN",
+          "filter": {
+            "$and": [
+              {
+                "productId": {
+                  "$eq": "900001"
+                }
+              },
+              {
+                "status": {
+                  "$eq": "published"
+                }
+              }
+            ]
+          },
+          "direction": "forward"
+        }
+      }
+    }
+  ],
+  "medianExecutionTimeMillis": 33
+}

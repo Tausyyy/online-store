@@ -10,6 +10,6 @@
 		"check": "node --check validation.js && node --check crud.js"
 	},
 	"dependencies": {
-		"mongodb": "^6.21.0"
+		"mongodb": "^6.22.0"
 	}
 }

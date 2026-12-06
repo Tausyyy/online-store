@@ -1,0 +1,190 @@
+{
+  "query": {
+    "filter": {
+      "productId": "900001",
+      "status": "pending"
+    },
+    "sort": {
+      "createdAt": -1
+    },
+    "limit": 50
+  },
+  "runs": [
+    {
+      "run": 1,
+      "executionTimeMillis": 20,
+      "totalDocsExamined": 30000,
+      "totalKeysExamined": 0,
+      "nReturned": 12,
+      "winningPlan": {
+        "isCached": false,
+        "stage": "SORT",
+        "sortPattern": {
+          "createdAt": -1
+        },
+        "memLimit": 104857600,
+        "limitAmount": 50,
+        "type": "simple",
+        "inputStage": {
+          "stage": "COLLSCAN",
+          "filter": {
+            "$and": [
+              {
+                "productId": {
+                  "$eq": "900001"
+                }
+              },
+              {
+                "status": {
+                  "$eq": "pending"
+                }
+              }
+            ]
+          },
+          "direction": "forward"
+        }
+      }
+    },
+    {
+      "run": 2,
+      "executionTimeMillis": 19,
+      "totalDocsExamined": 30000,
+      "totalKeysExamined": 0,
+      "nReturned": 12,
+      "winningPlan": {
+        "isCached": false,
+        "stage": "SORT",
+        "sortPattern": {
+          "createdAt": -1
+        },
+        "memLimit": 104857600,
+        "limitAmount": 50,
+        "type": "simple",
+        "inputStage": {
+          "stage": "COLLSCAN",
+          "filter": {
+            "$and": [
+              {
+                "productId": {
+                  "$eq": "900001"
+                }
+              },
+              {
+                "status": {
+                  "$eq": "pending"
+                }
+              }
+            ]
+          },
+          "direction": "forward"
+        }
+      }
+    },
+    {
+      "run": 3,
+      "executionTimeMillis": 18,
+      "totalDocsExamined": 30000,
+      "totalKeysExamined": 0,
+      "nReturned": 12,
+      "winningPlan": {
+        "isCached": false,
+        "stage": "SORT",
+        "sortPattern": {
+          "createdAt": -1
+        },
+        "memLimit": 104857600,
+        "limitAmount": 50,
+        "type": "simple",
+        "inputStage": {
+          "stage": "COLLSCAN",
+          "filter": {
+            "$and": [
+              {
+                "productId": {
+                  "$eq": "900001"
+                }
+              },
+              {
+                "status": {
+                  "$eq": "pending"
+                }
+              }
+            ]
+          },
+          "direction": "forward"
+        }
+      }
+    },
+    {
+      "run": 4,
+      "executionTimeMillis": 30,
+      "totalDocsExamined": 30000,
+      "totalKeysExamined": 0,
+      "nReturned": 12,
+      "winningPlan": {
+        "isCached": false,
+        "stage": "SORT",
+        "sortPattern": {
+          "createdAt": -1
+        },
+        "memLimit": 104857600,
+        "limitAmount": 50,
+        "type": "simple",
+        "inputStage": {
+          "stage": "COLLSCAN",
+          "filter": {
+            "$and": [
+              {
+                "productId": {
+                  "$eq": "900001"
+                }
+              },
+              {
+                "status": {
+                  "$eq": "pending"
+                }
+              }
+            ]
+          },
+          "direction": "forward"
+        }
+      }
+    },
+    {
+      "run": 5,
+      "executionTimeMillis": 31,
+      "totalDocsExamined": 30000,
+      "totalKeysExamined": 0,
+      "nReturned": 12,
+      "winningPlan": {
+        "isCached": false,
+        "stage": "SORT",
+        "sortPattern": {
+          "createdAt": -1
+        },
+        "memLimit": 104857600,
+        "limitAmount": 50,
+        "type": "simple",
+        "inputStage": {
+          "stage": "COLLSCAN",
+          "filter": {
+            "$and": [
+              {
+                "productId": {
+                  "$eq": "900001"
+                }
+              },
+              {
+                "status": {
+                  "$eq": "pending"
+                }
+              }
+            ]
+          },
+          "direction": "forward"
+        }
+      }
+    }
+  ],
+  "medianExecutionTimeMillis": 20
+}
