@@ -3,8 +3,8 @@ import { MongoClient } from 'mongodb'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { COLLECTIONS } from '../operations/validation.js'
 
-const URI = 'mongodb://127.0.0.1:27017'
-const DB_NAME = 'online_store_lab6'
+const URI = process.env.MONGODB_URI ?? 'mongodb://127.0.0.1:27017'
+const DB_NAME = process.env.MONGODB_DB ?? 'online_store_lab6'
 
 const PRODUCTS_COUNT = 1000
 const REVIEWS_COUNT = 50000

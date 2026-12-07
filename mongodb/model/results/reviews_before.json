@@ -12,7 +12,7 @@
   "runs": [
     {
       "run": 1,
-      "executionTimeMillis": 53,
+      "executionTimeMillis": 23,
       "totalDocsExamined": 50000,
       "totalKeysExamined": 0,
       "nReturned": 20,
@@ -47,7 +47,7 @@
     },
     {
       "run": 2,
-      "executionTimeMillis": 34,
+      "executionTimeMillis": 19,
       "totalDocsExamined": 50000,
       "totalKeysExamined": 0,
       "nReturned": 20,
@@ -82,7 +82,7 @@
     },
     {
       "run": 3,
-      "executionTimeMillis": 33,
+      "executionTimeMillis": 21,
       "totalDocsExamined": 50000,
       "totalKeysExamined": 0,
       "nReturned": 20,
@@ -117,7 +117,7 @@
     },
     {
       "run": 4,
-      "executionTimeMillis": 32,
+      "executionTimeMillis": 18,
       "totalDocsExamined": 50000,
       "totalKeysExamined": 0,
       "nReturned": 20,
@@ -152,7 +152,7 @@
     },
     {
       "run": 5,
-      "executionTimeMillis": 33,
+      "executionTimeMillis": 18,
       "totalDocsExamined": 50000,
       "totalKeysExamined": 0,
       "nReturned": 20,
@@ -186,5 +186,5 @@
       }
     }
   ],
-  "medianExecutionTimeMillis": 33
+  "medianExecutionTimeMillis": 19
 }

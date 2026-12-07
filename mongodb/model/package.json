@@ -5,10 +5,13 @@
 	"type": "module",
 	"description": "MongoDB collection model for the online store",
 	"scripts": {
-		"check": "node --check collections.js && node --check demo.js && node --check benchmark.js",
-		"model": "node collections.js",
-		"demo": "node demo.js",
-		"benchmark": "node benchmark.js"
+    	"check": "node --check collections.js && node --check demo.js && node --check benchmark.js && node --check analysis-before.js && node --check indexes-after.js && node --check index-impact.js",
+    	"model": "node collections.js",
+    	"demo": "node demo.js",
+    	"benchmark": "node benchmark.js",
+   		"analyze:before": "node analysis-before.js",
+    	"analyze:after": "node indexes-after.js",
+    	"analyze:index-impact": "node index-impact.js"
 	},
 	"dependencies": {
 		"mongodb": "^6.21.0"
