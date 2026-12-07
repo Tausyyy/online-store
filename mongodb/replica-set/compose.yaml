@@ -1,0 +1,67 @@
+services:
+  mongo1:
+    image: mongo:8.0
+    container_name: online_store_mongo1
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo1_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  mongo2:
+    image: mongo:8.0
+    container_name: online_store_mongo2
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo2_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  mongo3:
+    image: mongo:8.0
+    container_name: online_store_mongo3
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "27019:27017"
+    volumes:
+      - mongo3_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  mongo-init:
+    image: mongo:8.0
+    depends_on:
+      mongo1:
+        condition: service_healthy
+      mongo2:
+        condition: service_healthy
+      mongo3:
+        condition: service_healthy
+    volumes:
+      - ./init-replica.js:/scripts/init-replica.js:ro
+    entrypoint: ["mongosh", "--host", "mongo1:27017", "--quiet", "--file", "/scripts/init-replica.js"]
+    restart: "no"
+
+volumes:
+  mongo1_data:
+  mongo2_data:
+  mongo3_data:
