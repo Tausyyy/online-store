@@ -1,0 +1,13 @@
+{
+  "name": "online-store-mongodb-transactions",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check transaction.js",
+    "start": "node transaction.js"
+  },
+  "dependencies": {
+    "mongodb": "^7.10.0"
+  }
+}
