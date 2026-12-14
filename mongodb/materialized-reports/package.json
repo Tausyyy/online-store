@@ -1,0 +1,15 @@
+{
+  "name": "online-store-materialized-reports",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build-report.js",
+    "check": "node --check report-pipeline.js && node --check verify.js && node --check build-report.js && node --check graph-lookup.js",
+    "test": "node --test verify.test.js",
+    "graph": "node graph-lookup.js"
+  },
+  "dependencies": {
+    "mongodb": "^6.22.0"
+  }
+}
