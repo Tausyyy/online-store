@@ -1,0 +1,81 @@
+{
+    "date": "2026-12-14T18:05:52.186Z",
+    "version": "8.0.30",
+    "namespace": "online_store_lab6.product_reviews",
+    "key": {
+        "productId": 1
+    },
+    "sets": {
+        "shard1-rs": {
+            "hosts": [
+                {
+                    "addr": "localhost:27201",
+                    "ok": true,
+                    "ismaster": true,
+                    "hidden": false,
+                    "secondary": false,
+                    "pingTimeMillis": 6.727
+                }
+            ]
+        },
+        "shard2-rs": {
+            "hosts": [
+                {
+                    "addr": "localhost:27202",
+                    "ok": true,
+                    "ismaster": true,
+                    "hidden": false,
+                    "secondary": false,
+                    "pingTimeMillis": 12.903
+                }
+            ]
+        },
+        "config-rs": {
+            "hosts": [
+                {
+                    "addr": "localhost:27101",
+                    "ok": true,
+                    "ismaster": true,
+                    "hidden": false,
+                    "secondary": false,
+                    "pingTimeMillis": 9.561
+                },
+                {
+                    "addr": "localhost:27102",
+                    "ok": true,
+                    "ismaster": false,
+                    "hidden": false,
+                    "secondary": true,
+                    "pingTimeMillis": 19.502
+                },
+                {
+                    "addr": "localhost:27103",
+                    "ok": true,
+                    "ismaster": false,
+                    "hidden": false,
+                    "secondary": true,
+                    "pingTimeMillis": 19.581
+                }
+            ]
+        }
+    },
+    "router": "isdbgrid",
+    "total": 50000,
+    "published": 40000,
+    "distribution": [
+        {
+            "shard": "shard1",
+            "documentCount": 25000,
+            "storageBytes": 1249280,
+            "totalIndexBytes": 4554752,
+            "share": 0.5
+        },
+        {
+            "shard": "shard2",
+            "documentCount": 25000,
+            "storageBytes": 1249280,
+            "totalIndexBytes": 4714496,
+            "share": 0.5
+        }
+    ]
+}

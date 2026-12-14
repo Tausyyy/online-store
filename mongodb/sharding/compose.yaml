@@ -1,0 +1,394 @@
+name: online-store-lab7-sharding
+
+services:
+  keyfile-init:
+    image: mongo:8.0.30-noble
+    user: "0:0"
+    entrypoint:
+      - /bin/sh
+      - -c
+    command:
+      - |
+        set -eu
+        test -f /source/mongo-keyfile
+        test -s /source/mongo-keyfile
+        cp /source/mongo-keyfile /keyfile/mongo-keyfile
+        chown 999:999 /keyfile/mongo-keyfile
+        chmod 400 /keyfile/mongo-keyfile
+    volumes:
+      - type: bind
+        source: ${MONGO_KEYFILE_PATH:-./secrets/mongo-keyfile}
+        target: /source/mongo-keyfile
+        read_only: true
+      - keyfile_data:/keyfile
+    restart: "no"
+    networks:
+      - sharded_network
+
+  config1:
+    image: mongo:8.0.30-noble
+    entrypoint:
+      - /bin/sh
+      - /scripts/bootstrap-member.sh
+    command:
+      - mongod
+      - --configsvr
+      - --replSet
+      - ${MONGO_CONFIG_REPLICA_SET:-config-rs}
+      - --wiredTigerCacheSizeGB
+      - "0.25"
+      - --dbpath
+      - /data/configdb
+      - --port
+      - "27017"
+      - --keyFile
+      - /etc/mongodb-keyfile/mongo-keyfile
+      - --bind_ip_all
+      - --auth
+    environment:
+      MONGO_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?Set MONGO_ROOT_USERNAME in .env}
+      MONGO_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD in .env}
+      BOOTSTRAP_REPLICA_SET: ${MONGO_CONFIG_REPLICA_SET:-config-rs}
+      BOOTSTRAP_MEMBERS: config1:27017,config2:27017,config3:27017
+      BOOTSTRAP_CONFIG_SERVER: "true"
+      BOOTSTRAP_MARKER_PATH: /data/configdb/.course-bootstrap-complete
+    volumes:
+      - config1_data:/data/configdb
+      - keyfile_data:/etc/mongodb-keyfile:ro
+      - ./scripts:/scripts:ro
+    depends_on:
+      keyfile-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet --host 127.0.0.1
+          --eval 'quit(db.adminCommand({ ping: 1 }).ok ? 0 : 2)'
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    networks:
+      - sharded_network
+
+  config2:
+    image: mongo:8.0.30-noble
+    command:
+      - mongod
+      - --configsvr
+      - --replSet
+      - ${MONGO_CONFIG_REPLICA_SET:-config-rs}
+      - --wiredTigerCacheSizeGB
+      - "0.25"
+      - --dbpath
+      - /data/configdb
+      - --port
+      - "27017"
+      - --keyFile
+      - /etc/mongodb-keyfile/mongo-keyfile
+      - --bind_ip_all
+      - --auth
+    volumes:
+      - config2_data:/data/configdb
+      - keyfile_data:/etc/mongodb-keyfile:ro
+    depends_on:
+      keyfile-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet --host 127.0.0.1
+          --eval 'quit(db.adminCommand({ ping: 1 }).ok ? 0 : 2)'
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    networks:
+      - sharded_network
+
+  config3:
+    image: mongo:8.0.30-noble
+    command:
+      - mongod
+      - --configsvr
+      - --replSet
+      - ${MONGO_CONFIG_REPLICA_SET:-config-rs}
+      - --wiredTigerCacheSizeGB
+      - "0.25"
+      - --dbpath
+      - /data/configdb
+      - --port
+      - "27017"
+      - --keyFile
+      - /etc/mongodb-keyfile/mongo-keyfile
+      - --bind_ip_all
+      - --auth
+    volumes:
+      - config3_data:/data/configdb
+      - keyfile_data:/etc/mongodb-keyfile:ro
+    depends_on:
+      keyfile-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet --host 127.0.0.1
+          --eval 'quit(db.adminCommand({ ping: 1 }).ok ? 0 : 2)'
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    networks:
+      - sharded_network
+
+  config-init:
+    image: mongo:8.0.30-noble
+    entrypoint:
+      - /bin/sh
+    command:
+      - /scripts/init-config-replica-set.sh
+    environment:
+      MONGO_CONFIG_REPLICA_SET: ${MONGO_CONFIG_REPLICA_SET:-config-rs}
+      MONGO_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?Set MONGO_ROOT_USERNAME in .env}
+      MONGO_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD in .env}
+    volumes:
+      - ./scripts:/scripts:ro
+    depends_on:
+      config1:
+        condition: service_healthy
+      config2:
+        condition: service_healthy
+      config3:
+        condition: service_healthy
+    restart: "no"
+    networks:
+      - sharded_network
+
+  shard1:
+    image: mongo:8.0.30-noble
+    entrypoint:
+      - /bin/sh
+      - /scripts/bootstrap-member.sh
+    command:
+      - mongod
+      - --shardsvr
+      - --replSet
+      - ${MONGO_SHARD1_REPLICA_SET:-shard1-rs}
+      - --port
+      - "27017"
+      - --keyFile
+      - /etc/mongodb-keyfile/mongo-keyfile
+      - --bind_ip_all
+      - --auth
+      - --wiredTigerCacheSizeGB
+      - "0.25"
+      - --oplogSize
+      - "256"
+    environment:
+      MONGO_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?Set MONGO_ROOT_USERNAME in .env}
+      MONGO_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD in .env}
+      BOOTSTRAP_REPLICA_SET: ${MONGO_SHARD1_REPLICA_SET:-shard1-rs}
+      BOOTSTRAP_MEMBERS: shard1:27017
+      BOOTSTRAP_CONFIG_SERVER: "false"
+      BOOTSTRAP_MARKER_PATH: /data/db/.course-bootstrap-complete
+    volumes:
+      - shard1_data:/data/db
+      - shard1_config:/data/configdb
+      - keyfile_data:/etc/mongodb-keyfile:ro
+      - ./scripts:/scripts:ro
+    depends_on:
+      keyfile-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet --host 127.0.0.1
+          --eval 'quit(db.adminCommand({ ping: 1 }).ok ? 0 : 2)'
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    networks:
+      - sharded_network
+
+  shard2:
+    image: mongo:8.0.30-noble
+    entrypoint:
+      - /bin/sh
+      - /scripts/bootstrap-member.sh
+    command:
+      - mongod
+      - --shardsvr
+      - --replSet
+      - ${MONGO_SHARD2_REPLICA_SET:-shard2-rs}
+      - --port
+      - "27017"
+      - --keyFile
+      - /etc/mongodb-keyfile/mongo-keyfile
+      - --bind_ip_all
+      - --auth
+      - --wiredTigerCacheSizeGB
+      - "0.25"
+      - --oplogSize
+      - "256"
+    environment:
+      MONGO_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?Set MONGO_ROOT_USERNAME in .env}
+      MONGO_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD in .env}
+      BOOTSTRAP_REPLICA_SET: ${MONGO_SHARD2_REPLICA_SET:-shard2-rs}
+      BOOTSTRAP_MEMBERS: shard2:27017
+      BOOTSTRAP_CONFIG_SERVER: "false"
+      BOOTSTRAP_MARKER_PATH: /data/db/.course-bootstrap-complete
+    volumes:
+      - shard2_data:/data/db
+      - shard2_config:/data/configdb
+      - keyfile_data:/etc/mongodb-keyfile:ro
+      - ./scripts:/scripts:ro
+    depends_on:
+      keyfile-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet --host 127.0.0.1
+          --eval 'quit(db.adminCommand({ ping: 1 }).ok ? 0 : 2)'
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    networks:
+      - sharded_network
+
+  shards-init:
+    image: mongo:8.0.30-noble
+    entrypoint:
+      - /bin/sh
+    command:
+      - /scripts/init-shards.sh
+    environment:
+      MONGO_SHARD1_REPLICA_SET: ${MONGO_SHARD1_REPLICA_SET:-shard1-rs}
+      MONGO_SHARD2_REPLICA_SET: ${MONGO_SHARD2_REPLICA_SET:-shard2-rs}
+      MONGO_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?Set MONGO_ROOT_USERNAME in .env}
+      MONGO_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD in .env}
+    volumes:
+      - ./scripts:/scripts:ro
+    depends_on:
+      shard1:
+        condition: service_healthy
+      shard2:
+        condition: service_healthy
+    restart: "no"
+    networks:
+      - sharded_network
+
+  mongos:
+    image: mongo:8.0.30-noble
+    user: "999:999"
+    entrypoint:
+      - mongos
+    command:
+      - --configdb
+      - ${MONGO_CONFIG_REPLICA_SET:-config-rs}/config1:27017,config2:27017,config3:27017
+      - --keyFile
+      - /etc/mongodb-keyfile/mongo-keyfile
+      - --bind_ip_all
+      - --port
+      - "27017"
+    ports:
+      - "127.0.0.1:${MONGOS_PORT:-27020}:27017"
+    volumes:
+      - keyfile_data:/etc/mongodb-keyfile:ro
+    depends_on:
+      config-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet --host 127.0.0.1
+          --eval 'quit(db.adminCommand({ ping: 1 }).ok ? 0 : 2)'
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+    networks:
+      - sharded_network
+
+  cluster-init:
+    image: mongo:8.0.30-noble
+    entrypoint:
+      - /bin/sh
+    command:
+      - /scripts/init-sharded-cluster.sh
+    environment:
+      MONGO_SHARD1_REPLICA_SET: ${MONGO_SHARD1_REPLICA_SET:-shard1-rs}
+      MONGO_SHARD2_REPLICA_SET: ${MONGO_SHARD2_REPLICA_SET:-shard2-rs}
+      MONGO_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?Set MONGO_ROOT_USERNAME in .env}
+      MONGO_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD in .env}
+      MONGO_APP_DATABASE: ${MONGO_APP_DATABASE:?Set MONGO_APP_DATABASE in .env}
+      MONGO_APP_USERNAME: ${MONGO_APP_USERNAME:?Set MONGO_APP_USERNAME in .env}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?Set MONGO_APP_PASSWORD in .env}
+      MONGO_ANALYST_USERNAME: ${MONGO_ANALYST_USERNAME:?Set MONGO_ANALYST_USERNAME in .env}
+      MONGO_ANALYST_PASSWORD: ${MONGO_ANALYST_PASSWORD:?Set MONGO_ANALYST_PASSWORD in .env}
+      MONGO_DEMO_COLLECTION: ${MONGO_DEMO_COLLECTION:-product_reviews}
+    volumes:
+      - ./scripts:/scripts:ro
+    depends_on:
+      mongos:
+        condition: service_healthy
+      shards-init:
+        condition: service_completed_successfully
+    restart: "no"
+    networks:
+      - sharded_network
+
+  client:
+    image: mongo:8.0.30-noble
+    profiles:
+      - tools
+    entrypoint:
+      - /bin/sh
+    command:
+      - -c
+      - sleep infinity
+    environment:
+      MONGO_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?Set MONGO_ROOT_USERNAME in .env}
+      MONGO_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD in .env}
+      MONGO_APP_DATABASE: ${MONGO_APP_DATABASE:?Set MONGO_APP_DATABASE in .env}
+      MONGO_APP_USERNAME: ${MONGO_APP_USERNAME:?Set MONGO_APP_USERNAME in .env}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?Set MONGO_APP_PASSWORD in .env}
+      MONGO_DEMO_COLLECTION: ${MONGO_DEMO_COLLECTION:-product_reviews}
+      MONGO_SEED_DOCUMENTS: ${MONGO_SEED_DOCUMENTS:-50000}
+    volumes:
+      - ./scripts:/scripts:ro
+    depends_on:
+      cluster-init:
+        condition: service_completed_successfully
+    networks:
+      - sharded_network
+
+volumes:
+  keyfile_data:
+    name: online_store_lab7_mongodb_keyfile
+  config1_data:
+    name: online_store_lab7_config1_data
+  config2_data:
+    name: online_store_lab7_config2_data
+  config3_data:
+    name: online_store_lab7_config3_data
+  shard1_data:
+    name: online_store_lab7_shard1_data
+  shard1_config:
+    name: online_store_lab7_shard1_config
+  shard2_data:
+    name: online_store_lab7_shard2_data
+  shard2_config:
+    name: online_store_lab7_shard2_config
+
+networks:
+  sharded_network:
+    name: online_store_lab7_mongodb_network

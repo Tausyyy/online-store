@@ -1,0 +1,218 @@
+{
+    "result": "PASS",
+    "sort": {
+        "createdAt": -1
+    },
+    "limit": 20,
+    "cases": [
+        {
+            "name": "targeted",
+            "filter": {
+                "productId": "900001",
+                "status": "published"
+            },
+            "expected": [
+                "shard1"
+            ],
+            "runs": [
+                {
+                    "run": 1,
+                    "stage": "SINGLE_SHARD",
+                    "shards": [
+                        "shard1"
+                    ],
+                    "nReturned": 20,
+                    "executionTimeMillis": 1,
+                    "totalKeysExamined": 20,
+                    "totalDocsExamined": 20
+                },
+                {
+                    "run": 2,
+                    "stage": "SINGLE_SHARD",
+                    "shards": [
+                        "shard1"
+                    ],
+                    "nReturned": 20,
+                    "executionTimeMillis": 0,
+                    "totalKeysExamined": 20,
+                    "totalDocsExamined": 20
+                },
+                {
+                    "run": 3,
+                    "stage": "SINGLE_SHARD",
+                    "shards": [
+                        "shard1"
+                    ],
+                    "nReturned": 20,
+                    "executionTimeMillis": 0,
+                    "totalKeysExamined": 20,
+                    "totalDocsExamined": 20
+                },
+                {
+                    "run": 4,
+                    "stage": "SINGLE_SHARD",
+                    "shards": [
+                        "shard1"
+                    ],
+                    "nReturned": 20,
+                    "executionTimeMillis": 0,
+                    "totalKeysExamined": 20,
+                    "totalDocsExamined": 20
+                },
+                {
+                    "run": 5,
+                    "stage": "SINGLE_SHARD",
+                    "shards": [
+                        "shard1"
+                    ],
+                    "nReturned": 20,
+                    "executionTimeMillis": 0,
+                    "totalKeysExamined": 20,
+                    "totalDocsExamined": 20
+                }
+            ],
+            "clientRows": 20
+        },
+        {
+            "name": "boundary",
+            "filter": {
+                "productId": "900501",
+                "status": "published"
+            },
+            "expected": [
+                "shard2"
+            ],
+            "runs": [
+                {
+                    "run": 1,
+                    "stage": "SINGLE_SHARD",
+                    "shards": [
+                        "shard2"
+                    ],
+                    "nReturned": 20,
+                    "executionTimeMillis": 0,
+                    "totalKeysExamined": 20,
+                    "totalDocsExamined": 20
+                },
+                {
+                    "run": 2,
+                    "stage": "SINGLE_SHARD",
+                    "shards": [
+                        "shard2"
+                    ],
+                    "nReturned": 20,
+                    "executionTimeMillis": 0,
+                    "totalKeysExamined": 20,
+                    "totalDocsExamined": 20
+                },
+                {
+                    "run": 3,
+                    "stage": "SINGLE_SHARD",
+                    "shards": [
+                        "shard2"
+                    ],
+                    "nReturned": 20,
+                    "executionTimeMillis": 0,
+                    "totalKeysExamined": 20,
+                    "totalDocsExamined": 20
+                },
+                {
+                    "run": 4,
+                    "stage": "SINGLE_SHARD",
+                    "shards": [
+                        "shard2"
+                    ],
+                    "nReturned": 20,
+                    "executionTimeMillis": 0,
+                    "totalKeysExamined": 20,
+                    "totalDocsExamined": 20
+                },
+                {
+                    "run": 5,
+                    "stage": "SINGLE_SHARD",
+                    "shards": [
+                        "shard2"
+                    ],
+                    "nReturned": 20,
+                    "executionTimeMillis": 0,
+                    "totalKeysExamined": 20,
+                    "totalDocsExamined": 20
+                }
+            ],
+            "clientRows": 20
+        },
+        {
+            "name": "scatter-gather",
+            "filter": {
+                "status": "published"
+            },
+            "expected": [
+                "shard1",
+                "shard2"
+            ],
+            "runs": [
+                {
+                    "run": 1,
+                    "stage": "SHARD_MERGE_SORT",
+                    "shards": [
+                        "shard1",
+                        "shard2"
+                    ],
+                    "nReturned": 40,
+                    "executionTimeMillis": 0,
+                    "totalKeysExamined": 40,
+                    "totalDocsExamined": 40
+                },
+                {
+                    "run": 2,
+                    "stage": "SHARD_MERGE_SORT",
+                    "shards": [
+                        "shard1",
+                        "shard2"
+                    ],
+                    "nReturned": 40,
+                    "executionTimeMillis": 0,
+                    "totalKeysExamined": 40,
+                    "totalDocsExamined": 40
+                },
+                {
+                    "run": 3,
+                    "stage": "SHARD_MERGE_SORT",
+                    "shards": [
+                        "shard1",
+                        "shard2"
+                    ],
+                    "nReturned": 40,
+                    "executionTimeMillis": 0,
+                    "totalKeysExamined": 40,
+                    "totalDocsExamined": 40
+                },
+                {
+                    "run": 4,
+                    "stage": "SHARD_MERGE_SORT",
+                    "shards": [
+                        "shard1",
+                        "shard2"
+                    ],
+                    "nReturned": 40,
+                    "executionTimeMillis": 0,
+                    "totalKeysExamined": 40,
+                    "totalDocsExamined": 40
+                },
+                {
+                    "run": 5,
+                    "stage": "SHARD_MERGE_SORT",
+                    "shards": [
+                        "shard1",
+                        "shard2"
+                    ],
+                    "nReturned": 40,
+                    "executionTimeMillis": 0,
+                    "totalKeysExamined": 40,
+                    "totalDocsExamined": 40
+                }
+            ],
+            "clientRows": 20
+        }
+    ]
+}
