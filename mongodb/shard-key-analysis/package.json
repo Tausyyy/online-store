@@ -1,0 +1,14 @@
+
+{
+  "name": "online-store-shard-key-analysis",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check analyze.js",
+    "analyze": "node analyze.js"
+  },
+  "dependencies": {
+    "mongodb": "^6.21.0"
+  }
+}

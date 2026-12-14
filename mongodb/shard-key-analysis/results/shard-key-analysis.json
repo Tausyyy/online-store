@@ -1,0 +1,172 @@
+{
+  "generatedAt": "2026-12-14T13:40:27.707Z",
+  "database": "online_store_lab6",
+  "collection": "product_reviews",
+  "documentCount": 50000,
+  "mainQuery": "db.product_reviews.find({\n    productId: '900001',\n    status: 'published'\n}).sort({ createdAt: -1 }).limit(20)",
+  "measurementMethod": {
+    "documentOrder": "Документы анализируются в порядке _id.",
+    "monotonicity": "Монотонность оценивается по соседним значениям поля в порядке _id.",
+    "distribution": "Равномерность оценивается по количеству документов на уникальное значение поля. Это не измерение распределения чанков между шардами."
+  },
+  "candidates": [
+    {
+      "field": "productId",
+      "name": "Ranged productId",
+      "pattern": {
+        "productId": 1
+      },
+      "decision": "Рекомендуется",
+      "measured": {
+        "documentsWithValue": 50000,
+        "missingValues": 0,
+        "distinctValues": 1000,
+        "minDocumentsPerValue": 50,
+        "averageDocumentsPerValue": 50,
+        "maxDocumentsPerValue": 50,
+        "coefficientOfVariation": 0,
+        "minimumValue": "900001",
+        "maximumValue": "901000",
+        "monotonicity": {
+          "checkedPairs": 49999,
+          "nonDecreasingPairs": 49950,
+          "decreasingPairs": 49,
+          "nonDecreasingPercent": 99.9,
+          "strictlyIncreasing": false
+        }
+      },
+      "criteria": {
+        "fields": "productId",
+        "cardinality": "1000 уникальных значений в текущем наборе.",
+        "repetitionFrequency": "На одно значение приходится от 50 до 50 документов; среднее — 50.",
+        "monotonicity": "99.90% переходов не убывают при просмотре документов в порядке _id.",
+        "distribution": "Коэффициент вариации количества документов на значение: 0. Это оценка повторяемости значений, а не фактического распределения чанков по шардам.",
+        "filterFit": "Высокое: поле используется в основном запросе.",
+        "targetedQueries": "Запросы с точным значением productId и запросы с диапазоном productId могут направляться к соответствующему шарду или диапазону шардов.",
+        "scatterGatherQueries": "Запросы без productId, например фильтрация только по status.",
+        "hotShardRisk": "Средний: отдельный популярный товар может получать непропорционально много запросов и отзывов.",
+        "jumboChunkRisk": "Средний: большое количество отзывов одного товара может привести к крупному чанку. Документы с одинаковым значением productId нельзя разделить между чанками по этому ключу.",
+        "uniqueness": "Сам по себе productId не уникален. Составной уникальный индекс { productId: 1, customerId: 1 } совместим с ranged-ключом productId, поскольку shard key является его префиксом. Наличие индекса в текущей базе проверяется отдельно.",
+        "rangedBehavior": "Поддерживает точечные запросы и диапазоны по productId. Последовательного роста ключа в тестовых данных нет, значения повторяются группами.",
+        "hashedBehavior": "Хеширование распределяет разные productId по хешированным диапазонам. Точное равенство по productId остаётся адресуемым, но запросы по диапазонам productId теряют преимущество обычного ranged-ключа."
+      }
+    },
+    {
+      "field": "customerId",
+      "name": "Ranged customerId",
+      "pattern": {
+        "customerId": 1
+      },
+      "decision": "Не рекомендуется",
+      "measured": {
+        "documentsWithValue": 50000,
+        "missingValues": 0,
+        "distinctValues": 50000,
+        "minDocumentsPerValue": 1,
+        "averageDocumentsPerValue": 1,
+        "maxDocumentsPerValue": 1,
+        "coefficientOfVariation": 0,
+        "minimumValue": "910001",
+        "maximumValue": "960000",
+        "monotonicity": {
+          "checkedPairs": 49999,
+          "nonDecreasingPairs": 49999,
+          "decreasingPairs": 0,
+          "nonDecreasingPercent": 100,
+          "strictlyIncreasing": true
+        }
+      },
+      "criteria": {
+        "fields": "customerId",
+        "cardinality": "50000 уникальных значений в текущем наборе.",
+        "repetitionFrequency": "На одно значение приходится от 1 до 1 документов; среднее — 1.",
+        "monotonicity": "100% переходов не убывают при просмотре документов в порядке _id.",
+        "distribution": "Коэффициент вариации количества документов на значение: 0. Это оценка повторяемости значений, а не фактического распределения чанков по шардам.",
+        "filterFit": "Низкое: поле отсутствует в основном запросе.",
+        "targetedQueries": "Запросы с точным значением customerId и запросы с диапазоном customerId.",
+        "scatterGatherQueries": "Основной запрос с фильтром по productId, а также запросы без customerId.",
+        "hotShardRisk": "Высокий для ranged-варианта при последовательном поступлении новых customerId: новые значения могут концентрировать запись на последнем диапазоне.",
+        "jumboChunkRisk": "Низкий по текущему тестовому набору: каждое значение customerId встречается один раз. В реальной нагрузке риск зависит от количества документов с одинаковым customerId.",
+        "uniqueness": "В текущем наборе значения customerId уникальны, но это само по себе не гарантирует уникальность в будущем. Определённый составной индекс { productId: 1, customerId: 1 } не имеет customerId в качестве префикса и не обеспечивает уникальность одного customerId.",
+        "rangedBehavior": "Поддерживает запросы по точному значению и диапазону customerId. Последовательное увеличение значений может создавать горячий диапазон при вставках.",
+        "hashedBehavior": "Хеширование распределяет последовательные customerId по хешированным диапазонам и уменьшает концентрацию вставок в последнем диапазоне. Запросы по диапазонам customerId теряют преимущество ranged-ключа."
+      }
+    },
+    {
+      "field": "createdAt",
+      "name": "Ranged createdAt",
+      "pattern": {
+        "createdAt": 1
+      },
+      "decision": "Не рекомендуется",
+      "measured": {
+        "documentsWithValue": 50000,
+        "missingValues": 0,
+        "distinctValues": 50000,
+        "minDocumentsPerValue": 1,
+        "averageDocumentsPerValue": 1,
+        "maxDocumentsPerValue": 1,
+        "coefficientOfVariation": 0,
+        "minimumValue": "2025-01-01T00:00:00.000Z",
+        "maximumValue": "2025-02-04T17:19:00.000Z",
+        "monotonicity": {
+          "checkedPairs": 49999,
+          "nonDecreasingPairs": 49999,
+          "decreasingPairs": 0,
+          "nonDecreasingPercent": 100,
+          "strictlyIncreasing": true
+        }
+      },
+      "criteria": {
+        "fields": "createdAt",
+        "cardinality": "50000 уникальных значений в текущем наборе.",
+        "repetitionFrequency": "На одно значение приходится от 1 до 1 документов; среднее — 1.",
+        "monotonicity": "100% переходов не убывают при просмотре документов в порядке _id.",
+        "distribution": "Коэффициент вариации количества документов на значение: 0. Это оценка повторяемости значений, а не фактического распределения чанков по шардам.",
+        "filterFit": "Среднее: поле используется для сортировки и может применяться в фильтрах по времени, но отсутствует в основном фильтре.",
+        "targetedQueries": "Запросы с условием по createdAt, включая временные диапазоны.",
+        "scatterGatherQueries": "Основной запрос с фильтром по productId без условия по createdAt, а также запросы без временного условия.",
+        "hotShardRisk": "Высокий для ranged-варианта при последовательном поступлении новых дат: новые документы могут направляться в последний диапазон.",
+        "jumboChunkRisk": "Зависит от количества документов с одинаковым временем. В тестовом наборе даты уникальны, но в реальной системе несколько отзывов могут иметь одинаковое createdAt.",
+        "uniqueness": "createdAt не гарантирует уникальность: несколько документов могут иметь одинаковое время создания. Текущий составной индекс { productId: 1, customerId: 1 } не обеспечивает уникальность createdAt.",
+        "rangedBehavior": "Хорошо подходит для временных диапазонов и сортировки по времени. При постоянно растущих датах существует риск концентрации новых вставок в последнем диапазоне.",
+        "hashedBehavior": "Хеширование распределяет последовательные даты по хешированным диапазонам. Точные значения времени остаются адресуемыми, но запросы по временным диапазонам теряют преимущество ranged-ключа."
+      }
+    }
+  ],
+  "recommendation": {
+    "shardKey": {
+      "productId": 1
+    },
+    "type": "ranged",
+    "reason": "productId используется в основном фильтре запросов, значения в тестовом наборе распределены равномерно по количеству документов на товар, поле не является строго монотонно возрастающим.",
+    "scatterGatherLimitation": "Запросы без условия по productId могут обращаться к нескольким шардам.",
+    "hotShardLimitation": "Популярные товары могут создавать неравномерную нагрузку."
+  },
+  "expectedUniqueIndex": {
+    "name": "uniq_review_per_customer_product",
+    "key": {
+      "productId": 1,
+      "customerId": 1
+    }
+  },
+  "expectedUniqueIndexExists": false,
+  "indexes": [
+    {
+      "name": "_id_",
+      "key": {
+        "_id": 1
+      },
+      "unique": false
+    },
+    {
+      "name": "reviews_by_product_status_date",
+      "key": {
+        "productId": 1,
+        "status": 1,
+        "createdAt": -1
+      },
+      "unique": false
+    }
+  ]
+}
