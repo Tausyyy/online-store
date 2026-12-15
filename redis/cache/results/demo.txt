@@ -1,0 +1,16 @@
+
+> cache@1.0.0 demo
+> node demo.js
+
+[PASS] Cache Miss: отчёт получен из MongoDB
+[PASS] Cache Hit: отчёт получен из Redis
+[PASS] Повторного обращения к MongoDB нет
+[PASS] Сериализация JSON корректна
+[PASS] TTL: 60 сек.
+[PASS] Инвалидация: ключ удалён
+[PASS] После инвалидации выполнен Cache Miss
+
+Всего запросов отчёта: 3
+Обращений к MongoDB: 2
+
+Все проверки пройдены

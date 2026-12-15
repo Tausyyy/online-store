@@ -44,6 +44,18 @@ async function main() {
     await staging.rename(TARGET, { dropTarget: true });
     created = false;
     console.log(`[PASS] Опубликован ${DB}.${TARGET}`);
+
+    // Lab 8: инвалидация Redis после публикации отчёта.
+    if (process.env.REDIS_URL) {
+      try {
+        const { invalidateSalesCache } =
+          await import('../../redis/cache/invalidate.js');
+        await invalidateSalesCache(process.env.REDIS_URL);
+      } catch (error) {
+        console.warn('[WARN] Ошибка инвалидации:', error.message);
+      }
+    }
+
     const sample = await db.collection(TARGET).find().sort({ totalRevenue: -1, _id: 1 }).limit(5).toArray();
     console.table(sample);
   } finally {

@@ -1,0 +1,22 @@
+{
+  "name": "cache",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test cache.test.js",
+    "demo": "node demo.js",
+    "benchmark": "node benchmark.js",
+    "fallback": "node fallback.js",
+    "runtime-failure": "node runtime-failure.js",
+    "comparison": "node comparison.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "type": "module",
+  "dependencies": {
+    "mongodb": "^7.10.0",
+    "redis": "^5.12.5"
+  }
+}

@@ -1,0 +1,19 @@
+
+> cache@1.0.0 benchmark
+> node benchmark.js
+
+┌─────────────────┬────────┐
+│ (index)         │ Values │
+├─────────────────┼────────┤
+│ totalRequests   │ 100    │
+│ hits            │ 90     │
+│ misses          │ 10     │
+│ bypasses        │ 0      │
+│ errors          │ 0      │
+│ hitRatePercent  │ 90     │
+│ missRatePercent │ 10     │
+│ averageHitMs    │ 1      │
+│ averageMissMs   │ 11.413 │
+│ averageBypassMs │ null   │
+└─────────────────┴────────┘
+[PASS] Метрики рассчитаны корректно

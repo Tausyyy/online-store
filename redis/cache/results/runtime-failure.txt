@@ -1,0 +1,29 @@
+
+> cache@1.0.0 runtime-failure
+> node runtime-failure.js
+
+[PASS] Штатная работа Redis
+online_store_lab8_redis_dev
+[Redis] Socket closed unexpectedly
+[Redis] connect ECONNREFUSED 127.0.0.1:6379
+[PASS] Потеря соединения обнаружена
+[PASS] Отчёт получен из MongoDB
+[PASS] Данные не повреждены
+online_store_lab8_redis_dev
+[PASS] Соединение восстановлено
+[PASS] Кэширование снова работает
+┌─────────────────┬────────┐
+│ (index)         │ Values │
+├─────────────────┼────────┤
+│ totalRequests   │ 5      │
+│ hits            │ 2      │
+│ misses          │ 2      │
+│ bypasses        │ 1      │
+│ errors          │ 0      │
+│ hitRatePercent  │ 50     │
+│ missRatePercent │ 50     │
+│ averageHitMs    │ 1.394  │
+│ averageMissMs   │ 21.265 │
+│ averageBypassMs │ 7.398  │
+└─────────────────┴────────┘
+[PASS] Все проверки отказа пройдены

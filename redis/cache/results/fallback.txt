@@ -1,0 +1,24 @@
+
+> cache@1.0.0 fallback
+> node fallback.js
+
+[Redis] connect ECONNREFUSED 127.0.0.1:6379
+[PASS] Redis недоступен
+[PASS] Выполнен обход Redis
+[PASS] Отчёт получен напрямую из MongoDB
+[PASS] Данные совпадают с источником
+┌─────────────────┬────────┐
+│ (index)         │ Values │
+├─────────────────┼────────┤
+│ totalRequests   │ 1      │
+│ hits            │ 0      │
+│ misses          │ 0      │
+│ bypasses        │ 1      │
+│ errors          │ 0      │
+│ hitRatePercent  │ 0      │
+│ missRatePercent │ 0      │
+│ averageHitMs    │ null   │
+│ averageMissMs   │ null   │
+│ averageBypassMs │ 7.795  │
+└─────────────────┴────────┘
+[PASS] Работа при отказе Redis подтверждена
