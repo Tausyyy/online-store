@@ -10,7 +10,7 @@ const { Pool } = pg;
 
 const pool = new Pool({
   host: '127.0.0.1',
-  port: 5432,
+  port: 5433,
   user: 'postgres',
   password: 'postgres',
   database: 'online_store'
@@ -24,10 +24,13 @@ redis.on('error', error => {
   console.error('Redis error:', error.message);
 });
 
-const customerId = 1000;
-const skuId = 1;
+let customerId;
+let skuId;
 
 let cartId;
+let categoryId;
+let productId;
+let testSkuId;
 let redisConnected = false;
 
 let hashKey;
@@ -39,6 +42,51 @@ const service = createCartService({ pool, redis });
 before(async () => {
   await redis.connect();
   redisConnected = true;
+
+  const customerResult = await pool.query(
+    `INSERT INTO customers (email, password_hash)
+     VALUES ($1, $2)
+     RETURNING customer_id`,
+    [`cart-test-${Date.now()}@example.com`, 'test-hash']
+  );
+
+  customerId = Number(customerResult.rows[0].customer_id);
+
+  const categoryResult = await pool.query(
+    `INSERT INTO categories (name, description)
+     VALUES ($1, $2)
+     RETURNING category_id`,
+    [`Cart Test Category ${Date.now()}`, 'Test category']
+  );
+
+  categoryId = Number(categoryResult.rows[0].category_id);
+
+  const productResult = await pool.query(
+    `INSERT INTO products (category_id, name, publication_status)
+     VALUES ($1, $2, 'published')
+     RETURNING product_id`,
+    [categoryId, 'Cart Test Product']
+  );
+
+  productId = Number(productResult.rows[0].product_id);
+
+  const skuResult = await pool.query(
+    `INSERT INTO sku (
+       product_id,
+       article,
+       size,
+       color,
+       price,
+       stock_quantity,
+       status
+     )
+     VALUES ($1, $2, $3, $4, $5, $6, 'on_sale')
+     RETURNING sku_id`,
+    [productId, `CART-TEST-${Date.now()}`, 'M', 'Black', 100, 10]
+  );
+
+  testSkuId = Number(skuResult.rows[0].sku_id);
+  skuId = testSkuId;
 
   const result = await pool.query(
     `INSERT INTO carts (
@@ -76,17 +124,45 @@ after(async () => {
       await redis.del([hashKey, sortedSetKey]);
     }
 
-    if (cartId) {
-      await pool.query(
-        'DELETE FROM cart_items WHERE cart_id = $1',
-        [cartId]
-      );
+          if (cartId) {
+        await pool.query(
+          'DELETE FROM cart_items WHERE cart_id = $1',
+          [cartId]
+        );
+        await pool.query(
+          'DELETE FROM carts WHERE cart_id = $1',
+          [cartId]
+        );
+      }
 
-      await pool.query(
-        'DELETE FROM carts WHERE cart_id = $1',
-        [cartId]
-      );
-    }
+      if (testSkuId) {
+        await pool.query(
+          'DELETE FROM sku WHERE sku_id = $1',
+          [testSkuId]
+        );
+      }
+
+      if (productId) {
+        await pool.query(
+          'DELETE FROM products WHERE product_id = $1',
+          [productId]
+        );
+      }
+
+      if (categoryId) {
+        await pool.query(
+          'DELETE FROM categories WHERE category_id = $1',
+          [categoryId]
+        );
+      }
+
+      if (customerId) {
+        await pool.query(
+          'DELETE FROM customers WHERE customer_id = $1',
+          [customerId]
+        );
+      }
+    
   } finally {
     if (redis.isOpen) {
       await redis.quit().catch(() => {});

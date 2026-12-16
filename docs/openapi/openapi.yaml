@@ -1,0 +1,185 @@
+openapi: 3.0.3
+
+info:
+  title: Online Store Backend API
+  version: 1.0.0
+  description: Backend API интернет-магазина
+
+servers:
+  - url: http://localhost:3000/api
+    description: Local development server
+
+tags:
+  - name: Health
+  - name: Catalog
+  - name: Cart
+  - name: Reports
+
+paths:
+  /health:
+  /products:
+    get:
+      tags:
+        - Catalog
+      summary: Получить список опубликованных товаров
+      responses:
+        '200':
+          description: Список товаров получен
+
+  /categories:
+    get:
+      tags:
+        - Catalog
+      summary: Получить список категорий
+      responses:
+        '200':
+          description: Список категорий получен
+
+  /customers/{customerId}/carts/{cartId}:
+    get:
+      tags:
+        - Cart
+      summary: Получить корзину покупателя
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+        - $ref: '#/components/parameters/CartId'
+      responses:
+        '200':
+          description: Корзина получена
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          description: Корзина не найдена
+
+  /customers/{customerId}/carts/{cartId}/items/{skuId}:
+    post:
+      tags:
+        - Cart
+      summary: Добавить товар в корзину
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+        - $ref: '#/components/parameters/CartId'
+        - $ref: '#/components/parameters/SkuId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Quantity'
+      responses:
+        '200':
+          description: Товар добавлен
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+    put:
+      tags:
+        - Cart
+      summary: Изменить количество товара в корзине
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+        - $ref: '#/components/parameters/CartId'
+        - $ref: '#/components/parameters/SkuId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Quantity'
+      responses:
+        '200':
+          description: Количество изменено
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+    delete:
+      tags:
+        - Cart
+      summary: Удалить товар из корзины
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+        - $ref: '#/components/parameters/CartId'
+        - $ref: '#/components/parameters/SkuId'
+      responses:
+        '200':
+          description: Товар удалён
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /reports/product-sales:
+    get:
+      tags:
+        - Reports
+      summary: Получить отчёт о продажах товаров
+      responses:
+        '200':
+          description: Отчёт получен
+        '503':
+          description: Материализованный отчёт недоступен
+
+  /reports/product-sales/cache:
+    delete:
+      tags:
+        - Reports
+      summary: Очистить кэш отчёта о продажах
+      responses:
+        '200':
+          description: Кэш очищен
+
+components:
+  parameters:
+    CustomerId:
+      name: customerId
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+
+    CartId:
+      name: cartId
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+
+    SkuId:
+      name: skuId
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+
+  schemas:
+    Quantity:
+      type: object
+      required:
+        - quantity
+      properties:
+        quantity:
+          type: integer
+          minimum: 1
+          example: 2
+
+  responses:
+    ValidationError:
+      description: Некорректные входные данные
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              error:
+                type: object
+                properties:
+                  code:
+                    type: string
+                    example: VALIDATION_ERROR
+                  message:
+                    type: string
+                    example: Invalid request data
