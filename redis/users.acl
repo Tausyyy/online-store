@@ -1,0 +1,2 @@
+user default off
+user store on >lab8local ~store:v1:sales:{top20}:* ~store:v1:cart:* -@all +ping +hello +client|setinfo +get +set +del +eval +hget +hset +hgetall +zadd +zrange +pexpireat +exists +ttl +quit

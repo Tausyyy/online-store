@@ -1,0 +1,97 @@
+name: online-store-lab8
+x-node: &node
+  build:
+    context: ..
+    dockerfile_inline: |
+      FROM node:24-bookworm-slim
+      WORKDIR /app
+      COPY package.json package-lock.json ./
+      RUN npm ci --omit=dev --no-audit --no-fund
+      COPY src/ src/
+      COPY docs/openapi/ docs/openapi/
+      COPY redis/cache/*.js redis/cache/
+      COPY redis/cart/*.js redis/cart/*.lua redis/cart/
+      COPY migrations/ migrations/
+      COPY data/data.sql data/
+      COPY scripts/bootstrap.mjs scripts/
+      COPY tests/check.mjs tests/
+      USER node
+  environment:
+    DATABASE_URL: postgres://postgres:lab8local@db:5432/online_store
+    MONGODB_URI: mongodb://mongo:27017/online_store
+    MONGODB_DB: online_store
+    REDIS_URL: redis://store:lab8local@redis:6379
+    PORT: "3000"
+  init: true
+x-health: &health
+  interval: 3s
+  timeout: 5s
+  retries: 40
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: lab8local
+      POSTGRES_DB: online_store
+    volumes:
+      - pg:/var/lib/postgresql
+    healthcheck:
+      <<: *health
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "online_store"]
+  mongo:
+    image: mongo:7.0.14
+    volumes:
+      - mongo:/data/db
+    healthcheck:
+      <<: *health
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ping:1}).ok ? 0 : 1)"]
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--aclfile", "/etc/users.acl", "--appendonly", "yes", "--appendfsync", "everysec", "--save", "", "--dir", "/data"]
+    volumes:
+      - ../redis/users.acl:/etc/users.acl:ro
+      - redis:/data
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "REDISCLI_AUTH=lab8local redis-cli --user store ping | grep -q PONG"]
+  bootstrap:
+    <<: *node
+    command: ["node", "scripts/bootstrap.mjs"]
+    depends_on:
+      db: {condition: service_healthy}
+      mongo: {condition: service_healthy}
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "process.exit(require('fs').existsSync('/tmp/ready') ? 0 : 1)"]
+  api:
+    <<: *node
+    command: ["node", "src/server.js"]
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      bootstrap: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1))"]
+  load:
+    <<: *node
+    profiles: [load]
+    command: ["node", "tests/check.mjs", "load"]
+    depends_on:
+      api: {condition: service_healthy}
+  redis-bench:
+    image: redis:7.4-alpine
+    profiles: [bench]
+    command: ["redis-benchmark", "-h", "bench-db", "-t", "set,get", "-n", "100000", "-c", "50", "-q"]
+    depends_on:
+      bench-db: {condition: service_healthy}
+  bench-db:
+    image: redis:7.4-alpine
+    profiles: [bench]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "redis-cli", "ping"]
+volumes:
+  pg:
+  mongo:
+  redis:

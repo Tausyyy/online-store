@@ -1,0 +1,159 @@
+{
+  "info": {
+    "name": "Online Store • Lab 8",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "Состояние API",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Категории",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/categories"
+      }
+    },
+    {
+      "name": "Товары",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products"
+      }
+    },
+    {
+      "name": "Сброс отчёта",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/reports/product-sales/cache"
+      }
+    },
+    {
+      "name": "Чтение из MongoDB",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/reports/product-sales"
+      }
+    },
+    {
+      "name": "Чтение из Redis",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/reports/product-sales"
+      }
+    },
+    {
+      "name": "Корзина",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/customers/1/carts/1"
+      }
+    },
+    {
+      "name": "Добавить",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/customers/1/carts/1/items/2",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"quantity\": 2}"
+        }
+      }
+    },
+    {
+      "name": "Изменить",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/customers/1/carts/1/items/2",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"quantity\": 3}"
+        }
+      }
+    },
+    {
+      "name": "Проверить количество",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/customers/1/carts/1"
+      }
+    },
+    {
+      "name": "Неверное количество 400",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/customers/1/carts/1/items/2",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"quantity\": 0}"
+        }
+      }
+    },
+    {
+      "name": "Недоступный SKU 400",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/customers/1/carts/1/items/4",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"quantity\": 1}"
+        }
+      }
+    },
+    {
+      "name": "Чужая корзина 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/customers/2/carts/1"
+      }
+    },
+    {
+      "name": "Удалить позицию",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/customers/1/carts/1/items/2"
+      }
+    },
+    {
+      "name": "Итоговая корзина",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/customers/1/carts/1"
+      }
+    }
+  ]
+}
